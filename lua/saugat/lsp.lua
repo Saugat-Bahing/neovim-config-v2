@@ -16,3 +16,28 @@ vim.lsp.config.lua_ls = {
 }
 vim.lsp.enable("lua_ls")
 --- }}}
+
+-- Ruby LSP (Shopify) {{{
+vim.lsp.config.ruby_ls = {
+	cmd = { "ruby-lsp" },
+	filetypes = { "ruby" },
+	root_markers = { "Gemfile", ".ruby-lsp" },
+
+	init_options = {
+		enabledFeatures = {
+			documentHighlights = true,
+			documentSymbols = true,
+			foldingRanges = true,
+			formatting = true,
+			hover = true,
+			inlayHint = true,
+			diagnostics = true,
+			codeActions = true,
+			completion = true,
+			definition = true,
+			semanticHighlighting = true,
+		},
+	},
+}
+vim.lsp.enable({ "ruby_ls" })
+-- }}}
