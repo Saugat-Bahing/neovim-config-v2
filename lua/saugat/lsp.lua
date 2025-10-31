@@ -22,7 +22,6 @@ vim.lsp.config.ruby_ls = {
 	cmd = { "ruby-lsp" },
 	filetypes = { "ruby" },
 	root_markers = { "Gemfile", ".ruby-lsp" },
-
 	init_options = {
 		enabledFeatures = {
 			documentHighlights = true,
@@ -40,4 +39,17 @@ vim.lsp.config.ruby_ls = {
 	},
 }
 vim.lsp.enable({ "ruby_ls" })
+-- }}}
+
+-- TSServer {{{
+vim.lsp.config.ts_ls = {
+	cmd = { "typescript-language-server", "--stdio" },
+	filetypes = { "javascript", "javascriptreact", "javascript.jsx", "typescript", "typescriptreact", "typescript.tsx" },
+	root_markers = { "tsconfig.json", "jsconfig.json", "package.json" },
+
+	init_options = {
+		hostInfo = "neovim",
+	},
+}
+vim.lsp.enable("ts_ls")
 -- }}}
