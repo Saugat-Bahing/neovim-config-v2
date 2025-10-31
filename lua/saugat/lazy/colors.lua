@@ -1,4 +1,6 @@
 local omarchyTheme = "/home/saugat/.config/omarchy/current/theme/neovim.lua"
+local omarchyThemeSymLink = "/home/saugat/.config/omarchy/current"
+local omarchyThemeDir = "/home/saugat/.config/omarchy/themes"
 
 local function get_current_theme()
 	local ok, theme_spec = pcall(dofile, omarchyTheme)
@@ -8,10 +10,54 @@ local function get_current_theme()
 	end
 end
 
+local function get_all_themes()
+	local themes = {}
+	local current_theme = get_current_theme()
+
+	for name, entity_type in vim.fs.dir(omarchyThemeDir) do
+		if entity_type == "directory" or entity_type == "link" then
+			local real_path = omarchyThemeDir .. "/" .. name .. "/neovim.lua"
+
+			if entity_type == "link" then
+				local resolved = vim.fn.resolve(omarchyThemeDir .. "/" .. name)
+				if resolved and resolved ~= "" then
+					real_path = resolved .. "/neovim.lua"
+				end
+			end
+
+			if vim.uv.fs_stat(real_path) then
+				local ok, theme_spec = pcall(dofile, real_path)
+				if ok and theme_spec and type(theme_spec) == "table" then
+					local opts = theme_spec[2] and theme_spec[2].opts
+					if opts and opts.colorscheme then
+						if current_theme and current_theme.name == opts.colorscheme then
+							table.insert(themes, 1, {
+								theme_spec[1] and theme_spec[1][1],
+								name = opts.colorscheme,
+								config = function()
+									SetTheme(opts.colorscheme)
+								end,
+							})
+						else
+							table.insert(themes, {
+								theme_spec[1] and theme_spec[1][1],
+								name = opts.colorscheme,
+							})
+						end
+					end
+				else
+					vim.notify("Failed to load theme file: " .. real_path, vim.log.levels.WARN)
+				end
+			end
+		end
+	end
+
+	return themes
+end
+
 function SetTheme(theme)
 	theme = theme or "tokyonight"
 	vim.cmd.colorscheme(theme)
-	vim.notify("Colorscheme set to " .. theme)
 
 	vim.api.nvim_set_hl(0, "Normal", { bg = "none" })
 	vim.api.nvim_set_hl(0, "NormalFloat", { bg = "none" })
@@ -27,16 +73,30 @@ end, {
 	end,
 })
 
-local current_theme = get_current_theme()
-if current_theme then
-	return {
-		current_theme.package,
-		name = current_theme.name,
-		opts = {},
-		config = function()
+local theme_watcher = vim.uv.new_fs_event()
+
+theme_watcher:start(
+	omarchyThemeSymLink,
+	{},
+	vim.schedule_wrap(function(err, filename)
+		if err then
+			vim.notify("Theme watch error: " .. err, vim.log.levels.ERROR)
+			return
+		end
+
+		if filename then
+			local current_theme = get_current_theme()
+			if not current_theme then
+				return
+			end
 			SetTheme(current_theme.name)
-		end,
-	}
+		end
+	end)
+)
+
+local all_themes = get_all_themes()
+if all_themes then
+	return all_themes
 end
 
 return {
