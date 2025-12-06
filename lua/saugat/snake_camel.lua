@@ -30,4 +30,4 @@ local function toggle_case()
 end
 
 -- Keybinding: <leader>sc
-vim.keymap.set("n", "<leader>sc", toggle_case, { noremap = true, silent = true })
+vim.keymap.set("n", "<leader>tc", toggle_case, { noremap = true, silent = true })
